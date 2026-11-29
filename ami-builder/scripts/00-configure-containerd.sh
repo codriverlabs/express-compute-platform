@@ -1,14 +1,15 @@
 #!/bin/bash
 set -e
 
-# Source version info; fall back to current defaults if not present (fresh install path)
-if [ -f /opt/eks-d/version.env ]; then
-  source /opt/eks-d/version.env
-else
-  echo "Warning: /opt/eks-d/version.env not found, using defaults"
-  EKS_VERSION="1.35"
-  EKSD_VERSION="1.35.8"
+# The AMI installer creates this file from versions/*.env before invoking this
+# script. Do not silently switch to unrelated component defaults.
+if [ ! -f /opt/eks-d/version.env ]; then
+  echo "ERROR: /opt/eks-d/version.env is required" >&2
+  exit 1
 fi
+source /opt/eks-d/version.env
+: "${EKS_VERSION:?EKS_VERSION missing from /opt/eks-d/version.env}"
+: "${EKSD_VERSION:?EKSD_VERSION missing from /opt/eks-d/version.env}"
 
 EKSD_MANIFEST_VERSION="${EKS_VERSION//./-}"
 EKSD_RELEASE="${EKSD_VERSION##*.}"

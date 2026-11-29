@@ -245,6 +245,7 @@ All AMI input versions are pinned under [`versions/`](../../versions/):
 - [`addons.env`](../../versions/addons.env) — shared add-ons and tools, including Karpenter, CSI, VPC CNI, Helm, and Syft
 - [`eks-d.env`](../../versions/eks-d.env) — EKS-D release tracks
 - [`k3s.env`](../../versions/k3s.env) — k3s release tracks and IAM authenticator images
+- [`platform.env`](../../versions/platform.env) — default and supported Kubernetes tracks
 
 Dependabot maintains native package manifests. Renovate maintains the annotated
 component pins; see [`versions/README.md`](../../versions/README.md) for the

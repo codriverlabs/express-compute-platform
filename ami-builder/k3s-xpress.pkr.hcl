@@ -9,8 +9,7 @@ packer {
 
 variable "aws_region" { type = string }
 variable "k3s_kubernetes_version" {
-  type    = string
-  default = "1.35"
+  type = string
 }
 variable "ami_version" { type = string }
 variable "project_name" {

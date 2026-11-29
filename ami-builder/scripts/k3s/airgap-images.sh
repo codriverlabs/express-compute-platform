@@ -10,11 +10,13 @@ set -e
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 VERSION_PINS_DIR="${VERSION_PINS_DIR:-${SCRIPT_DIR}/../../../versions}"
 # shellcheck source=/dev/null
+source "${VERSION_PINS_DIR}/platform.env"
+# shellcheck source=/dev/null
 source "${VERSION_PINS_DIR}/addons.env"
 # shellcheck source=/dev/null
 source "${VERSION_PINS_DIR}/k3s.env"
 
-K3S_TRACK="${K3S_KUBERNETES_VERSION:-1.35}"
+K3S_TRACK="${K3S_KUBERNETES_VERSION:-${DEFAULT_KUBERNETES_VERSION}}"
 K3S_TRACK="${K3S_TRACK#1.}"
 AUTH_IMAGE_VARIABLE="AWS_IAM_AUTHENTICATOR_IMAGE_1${K3S_TRACK}"
 AWS_IAM_AUTHENTICATOR_IMAGE="${!AUTH_IMAGE_VARIABLE:-}"

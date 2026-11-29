@@ -4,10 +4,13 @@ set -e
 # EKS-D release manifest resolution. Release tags are centrally pinned to retain
 # reproducible AMI builds; this script never discovers and silently consumes a
 # newer upstream release.
-KUBERNETES_VERSION="${1:-1.35}"
 OUTPUT_DIR="${2:-/opt/eks-d/manifests}"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 VERSION_PINS_DIR="${VERSION_PINS_DIR:-${SCRIPT_DIR}/../../versions}"
+
+# shellcheck source=/dev/null
+source "${VERSION_PINS_DIR}/platform.env"
+KUBERNETES_VERSION="${1:-${DEFAULT_KUBERNETES_VERSION}}"
 
 if [[ ! "$KUBERNETES_VERSION" =~ ^1\.[0-9]+$ ]]; then
   echo "Usage: $0 <kubernetes-version> [output-dir]"

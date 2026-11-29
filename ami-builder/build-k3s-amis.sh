@@ -3,6 +3,8 @@
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck source=/dev/null
+source "${SCRIPT_DIR}/../versions/platform.env"
 
 prompt() {
   local var="$1" msg="$2" default="$3"
@@ -22,7 +24,7 @@ echo "║   k3s-Xpress — Build Golden AMI              ║"
 echo "╚══════════════════════════════════════════════╝"
 echo ""
 prompt AWS_REGION         "AWS region"                     "us-east-1"
-prompt KUBERNETES_VERSION "Kubernetes version"             "1.35"
+prompt KUBERNETES_VERSION "Kubernetes version"             "${DEFAULT_KUBERNETES_VERSION}"
 prompt ARCH               "Architecture"                   "arm64"
 prompt BUILD_TYPE         "Build type (internal/release)"  "internal"
 

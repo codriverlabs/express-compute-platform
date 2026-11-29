@@ -7,13 +7,15 @@ set -e
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 K3S_SETUP_DIR="/tmp/cluster-setup-k3s"
+VERSION_PINS_DIR="${VERSION_PINS_DIR:-${SCRIPT_DIR}/../../../versions}"
 
-K3S_KUBERNETES_VERSION="${K3S_KUBERNETES_VERSION:-1.35}"
+# shellcheck source=/dev/null
+source "${VERSION_PINS_DIR}/platform.env"
+K3S_KUBERNETES_VERSION="${K3S_KUBERNETES_VERSION:-${DEFAULT_KUBERNETES_VERSION}}"
 BUILD_TYPE="${BUILD_TYPE:-internal}"
 
 # ── 1. Source version pins ────────────────────────────────────────────────────
 echo "==> Loading k3s component versions for Kubernetes ${K3S_KUBERNETES_VERSION}..."
-VERSION_PINS_DIR="${VERSION_PINS_DIR:-${SCRIPT_DIR}/../../../versions}"
 # shellcheck source=/dev/null
 source "${VERSION_PINS_DIR}/addons.env"
 # shellcheck source=/dev/null

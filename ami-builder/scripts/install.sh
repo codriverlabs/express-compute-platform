@@ -10,11 +10,13 @@ EKS_D_SETUP_DIR="/tmp/cluster-setup"
 VERSION_PINS_DIR="${VERSION_PINS_DIR:-${SCRIPT_DIR}/../../versions}"
 
 # shellcheck source=/dev/null
+source "${VERSION_PINS_DIR}/platform.env"
+# shellcheck source=/dev/null
 source "${VERSION_PINS_DIR}/addons.env"
 # shellcheck source=/dev/null
 source "${VERSION_PINS_DIR}/eks-d.env"
 
-KUBERNETES_VERSION="${KUBERNETES_VERSION:-1.35}"
+KUBERNETES_VERSION="${KUBERNETES_VERSION:-${DEFAULT_KUBERNETES_VERSION}}"
 EKS_VERSION="${KUBERNETES_VERSION}"
 
 # ── 1. Version discovery ──────────────────────────────────────────────────────

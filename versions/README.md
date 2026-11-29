@@ -1,8 +1,8 @@
 # Component Version Management
 
-`addons.env`, `eks-d.env`, and `k3s.env` are the authoritative pins for AMI
-inputs. Build and boot scripts must load those files rather than embed component
-versions.
+`addons.env`, `eks-d.env`, `k3s.env`, and `platform.env` are the authoritative
+pins and supported-track settings for AMI inputs. Build and boot scripts must
+load those files rather than embed component or Kubernetes-track versions.
 
 ## Automation
 
