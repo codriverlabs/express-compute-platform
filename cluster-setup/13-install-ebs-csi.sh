@@ -1,12 +1,18 @@
 #!/bin/bash
 set -e
 
-echo "Installing EBS CSI Driver v1.38.0 via Helm..."
+source /opt/eks-d/version.env
+: "${EBS_CSI_CHART_VERSION:?EBS_CSI_CHART_VERSION missing from /opt/eks-d/version.env}"
+
+echo "Installing EBS CSI Driver chart ${EBS_CSI_CHART_VERSION} via Helm..."
 CHART=$(ls /opt/cluster-setup/charts/aws-ebs-csi-driver-*.tgz 2>/dev/null | head -1)
 if [ -z "$CHART" ]; then
   helm repo add aws-ebs-csi-driver https://kubernetes-sigs.github.io/aws-ebs-csi-driver
   helm repo update
   CHART="aws-ebs-csi-driver/aws-ebs-csi-driver"
+  CHART_VERSION_ARGS=(--version "${EBS_CSI_CHART_VERSION}")
+else
+  CHART_VERSION_ARGS=()
 fi
 
 # Get cluster name and AWS variables from persisted identity
@@ -18,6 +24,7 @@ if [ -z "$CLUSTER_NAME" ] || [ -z "$AWS_REGION" ]; then
 fi
 
 helm upgrade --install aws-ebs-csi-driver "$CHART" \
+  "${CHART_VERSION_ARGS[@]}" \
   --namespace kube-system \
   --set controller.serviceAccount.create=true \
   --set controller.k8sTagClusterId="$CLUSTER_NAME" \

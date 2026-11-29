@@ -7,8 +7,16 @@ set -e
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 EKS_D_SETUP_DIR="/tmp/cluster-setup"
+VERSION_PINS_DIR="${VERSION_PINS_DIR:-${SCRIPT_DIR}/../../versions}"
 
-KUBERNETES_VERSION="${KUBERNETES_VERSION:-1.35}"
+# shellcheck source=/dev/null
+source "${VERSION_PINS_DIR}/platform.env"
+# shellcheck source=/dev/null
+source "${VERSION_PINS_DIR}/addons.env"
+# shellcheck source=/dev/null
+source "${VERSION_PINS_DIR}/eks-d.env"
+
+KUBERNETES_VERSION="${KUBERNETES_VERSION:-${DEFAULT_KUBERNETES_VERSION}}"
 EKS_VERSION="${KUBERNETES_VERSION}"
 
 # ── 1. Version discovery ──────────────────────────────────────────────────────
@@ -23,13 +31,14 @@ echo "==> Using EKS-D ${EKSD_VERSION}-eks-${EKSD_RELEASE}"
 EKSD_DOTTED="${EKS_VERSION}.${EKSD_RELEASE}"
 echo "EKSD_VERSION=${EKSD_DOTTED}" | sudo tee -a /opt/eks-d/version.env
 
-VERSIONS_ENV="${SCRIPT_DIR}/component-versions.env"
-[ -f "$VERSIONS_ENV" ] && source "$VERSIONS_ENV"
-: "${ECP_CONTROL_PLANE_VERSION:?component-versions.env missing or ECP_CONTROL_PLANE_VERSION not set}"
+: "${ECP_CONTROL_PLANE_VERSION:?versions/addons.env missing ECP_CONTROL_PLANE_VERSION}"
 echo "ECP_CONTROL_PLANE_VERSION=${ECP_CONTROL_PLANE_VERSION}" | sudo tee -a /opt/eks-d/version.env
 echo "INSTALL_ECP=${INSTALL_ECP:-false}" | sudo tee -a /opt/eks-d/version.env
 echo "CERT_MANAGER_VERSION=${CERT_MANAGER_VERSION}" | sudo tee -a /opt/eks-d/version.env
 echo "KARPENTER_VERSION=${KARPENTER_VERSION}" | sudo tee -a /opt/eks-d/version.env
+echo "EBS_CSI_CHART_VERSION=${EBS_CSI_CHART_VERSION}" | sudo tee -a /opt/eks-d/version.env
+echo "VPC_CNI_VERSION=${VPC_CNI_VERSION}" | sudo tee -a /opt/eks-d/version.env
+echo "KUBECTL_IMAGE=${KUBECTL_IMAGE}" | sudo tee -a /opt/eks-d/version.env
 export ECP_CONTROL_PLANE_VERSION INSTALL_ECP
 
 # ── 2. Binary installation ────────────────────────────────────────────────────
@@ -201,6 +210,11 @@ ECP_CONTROL_PLANE_VERSION=${ECP_CONTROL_PLANE_VERSION}
 ECP_GHCR_REGISTRY=${ECP_GHCR_REGISTRY:-ghcr.io/codriverlabs}
 CERT_MANAGER_VERSION=${CERT_MANAGER_VERSION}
 KARPENTER_VERSION=${KARPENTER_VERSION}
+EBS_CSI_CHART_VERSION=${EBS_CSI_CHART_VERSION}
+CLOUDWATCH_OBSERVABILITY_CHART_VERSION=${CLOUDWATCH_OBSERVABILITY_CHART_VERSION}
+AWS_CLOUD_CONTROLLER_MANAGER_CHART_VERSION=${AWS_CLOUD_CONTROLLER_MANAGER_CHART_VERSION}
+VPC_CNI_VERSION=${VPC_CNI_VERSION}
+KUBECTL_IMAGE=${KUBECTL_IMAGE}
 METRICS_SERVER_IMAGE=${METRICS_SERVER_IMAGE:-}
 AWS_IAM_AUTHENTICATOR_IMAGE=${AWS_IAM_AUTHENTICATOR_IMAGE:-}
 EXTRACT_IMAGES_PY=${SCRIPT_DIR}/extract-images.py

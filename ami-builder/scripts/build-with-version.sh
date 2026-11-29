@@ -3,14 +3,18 @@ set -e
 
 # EKS-D Version Selection for AMI Build
 # This script allows customers to select Kubernetes version during AMI build
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+VERSION_PINS_DIR="${VERSION_PINS_DIR:-${SCRIPT_DIR}/../../versions}"
+# shellcheck source=/dev/null
+source "${VERSION_PINS_DIR}/platform.env"
 
 echo "=========================================="
 echo "EKS-D Version Selection"
 echo "=========================================="
 echo ""
 
-# Available versions (update as new versions become available)
-AVAILABLE_VERSIONS=("1.35" "1.36")
+# Available versions are defined in versions/platform.env.
+read -r -a AVAILABLE_VERSIONS <<< "${SUPPORTED_KUBERNETES_VERSIONS}"
 
 if [ -n "$1" ]; then
   KUBERNETES_VERSION="$1"
@@ -25,8 +29,8 @@ else
   if [[ "$choice" =~ ^[0-9]+$ ]] && [ "$choice" -ge 1 ] && [ "$choice" -le "${#AVAILABLE_VERSIONS[@]}" ]; then
     KUBERNETES_VERSION="${AVAILABLE_VERSIONS[$((choice-1))]}"
   else
-    echo "Invalid selection. Using default: 1.35"
-    KUBERNETES_VERSION="1.35"
+    echo "Invalid selection. Using default: ${DEFAULT_KUBERNETES_VERSION}"
+    KUBERNETES_VERSION="${DEFAULT_KUBERNETES_VERSION}"
   fi
 fi
 

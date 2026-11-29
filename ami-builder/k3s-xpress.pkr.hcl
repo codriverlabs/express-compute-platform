@@ -9,8 +9,7 @@ packer {
 
 variable "aws_region" { type = string }
 variable "k3s_kubernetes_version" {
-  type    = string
-  default = "1.35"
+  type = string
 }
 variable "ami_version" { type = string }
 variable "project_name" {
@@ -85,7 +84,7 @@ source "amazon-ebs" "x86_64" {
 
 source "amazon-ebs" "arm64" {
   region        = var.aws_region
-  instance_type = "c6g.large"
+  instance_type = "c9g.xlarge"
 
   associate_public_ip_address = true
 
@@ -174,6 +173,11 @@ build {
   }
 
   provisioner "file" {
+    source      = "${path.root}/../versions"
+    destination = "/tmp/versions"
+  }
+
+  provisioner "file" {
     source      = "${path.root}/scripts/extract-images.py"
     destination = "/tmp/extract-images.py"
   }
@@ -187,6 +191,7 @@ build {
     inline = [
       "chmod +x /tmp/scripts-k3s/*.sh",
       "export K3S_KUBERNETES_VERSION=${var.k3s_kubernetes_version}",
+      "export VERSION_PINS_DIR=/tmp/versions",
       "export BUILD_TYPE=${var.build_type}",
       "sudo -E bash /tmp/scripts-k3s/install-k3s.sh"
     ]

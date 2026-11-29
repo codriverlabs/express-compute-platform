@@ -129,7 +129,7 @@ Or deploy step by step if you want to inspect between stages:
 # Step 1: shared VPC, launch templates, ECR pull-through cache
 ./deploy.sh deploy --stack infra --region us-east-1
 
-# Step 2: register golden AMI IDs into SSM (defaults: arm64, k8s 1.35)
+# Step 2: register golden AMI IDs into SSM (defaults: arm64, k8s 1.36)
 ./deploy.sh register-amis --region us-east-1
 
 # Step 3: Lambdas, API Gateway, DynamoDB, Workload Identity

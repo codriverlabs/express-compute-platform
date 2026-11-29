@@ -67,7 +67,7 @@ The canonical installer. Handles both managed and self-managed modes:
 
 ### `ami-builder/scripts/install.sh`
 
-- ✅ Validates `ECP_CONTROL_PLANE_VERSION` from `component-versions.env`
+- ✅ Validates `ECP_CONTROL_PLANE_VERSION` from `versions/addons.env`
 - ✅ Persists version to `/opt/eks-d/version.env`
 - ✅ Downloads `ecp` CLI from GitHub release (arch-matched)
 
@@ -103,7 +103,7 @@ fi
 
 ## Environment Variables
 
-### At AMI build time (`component-versions.env`)
+### At AMI build time (`versions/addons.env`)
 
 | Variable | Example | Purpose |
 |----------|---------|---------|

@@ -29,9 +29,13 @@ if [ -z "$CHART" ]; then
   helm repo add aws-ebs-csi-driver https://kubernetes-sigs.github.io/aws-ebs-csi-driver 2>/dev/null || true
   helm repo update aws-ebs-csi-driver
   CHART="aws-ebs-csi-driver/aws-ebs-csi-driver"
+  CHART_VERSION_ARGS=(--version "${EBS_CSI_CHART_VERSION:?EBS_CSI_CHART_VERSION missing from /opt/k3s-xpress/version.env}")
+else
+  CHART_VERSION_ARGS=()
 fi
 
 helm upgrade --install aws-ebs-csi-driver "$CHART" \
+  "${CHART_VERSION_ARGS[@]}" \
   --namespace kube-system \
   --set controller.serviceAccount.create=true \
   --set controller.k8sTagClusterId="${CLUSTER_NAME}" \

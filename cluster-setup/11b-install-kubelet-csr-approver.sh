@@ -8,7 +8,10 @@ set -e
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
-KUBECTL_IMAGE="public.ecr.aws/chainguard/kubectl:latest"
+# The AMI builder persists the central pin for all runtime scripts.
+source /opt/eks-d/version.env
+: "${KUBECTL_IMAGE:?KUBECTL_IMAGE missing from /opt/eks-d/version.env}"
+
 
 sed "s|KUBECTL_IMAGE_PLACEHOLDER|${KUBECTL_IMAGE}|" \
   "${SCRIPT_DIR}/manifests/kubelet-csr-approver.yaml" | kubectl apply -f -

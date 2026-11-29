@@ -35,6 +35,7 @@ RUN chmod +x ./bin/verify-ami.sh ./bin/import-ami.sh
 
 # Orchestrator
 COPY deploy.sh ./deploy.sh
+COPY platform.env ./platform.env
 RUN chmod +x ./deploy.sh
 
 ENV PATH="${PATH}:/opt/ecp/bin"

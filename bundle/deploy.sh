@@ -2,6 +2,10 @@
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+PLATFORM_CONFIG="${SCRIPT_DIR}/platform.env"
+[[ -f "${PLATFORM_CONFIG}" ]] || PLATFORM_CONFIG="${SCRIPT_DIR}/../versions/platform.env"
+# shellcheck source=/dev/null
+source "${PLATFORM_CONFIG}"
 REGION="${AWS_REGION:-us-east-1}"
 PROJECT_NAME="express-compute-managed-k8s-infra"
 DEPLOYMENT_MODE="hybrid"
@@ -9,7 +13,7 @@ INSTANCE_TYPE_ARM64="c6g.xlarge"
 INSTANCE_TYPE_X86="m7i.large"
 DISK_SIZE_GB="20"
 ENABLE_NAT_GATEWAY="false"
-K8S_VERSION="1.35"
+K8S_VERSION="${DEFAULT_KUBERNETES_VERSION}"
 ARCH="arm64"
 
 usage() {
@@ -42,13 +46,13 @@ Stacks:
   control-plane   Serverless control plane (Lambdas, API GW, DynamoDB)
   all             Deploy all applicable stacks in order (default)
 
-AMI Filtering (defaults: --arch=arm64, --k8s-version=1.35):
-  --k8s-version   Import only AMIs for this Kubernetes version (e.g. "1.35")
+AMI Filtering (defaults: --arch=arm64, --k8s-version=${DEFAULT_KUBERNETES_VERSION}):
+  --k8s-version   Import only AMIs for this Kubernetes version (e.g. "${DEFAULT_KUBERNETES_VERSION}")
   --arch          Import only AMIs for this architecture ("arm64" or "x86_64")
 
 Examples:
   deploy.sh deploy --region eu-west-1
-  deploy.sh deploy --region eu-west-1 --k8s-version 1.35 --arch arm64
+  deploy.sh deploy --region eu-west-1 --k8s-version ${DEFAULT_KUBERNETES_VERSION} --arch arm64
   deploy.sh deploy --deployment-mode self-managed
   deploy.sh deploy --stack infra
   deploy.sh destroy --stack control-plane

@@ -1,12 +1,14 @@
+DIR  := $(dir $(abspath $(lastword $(MAKEFILE_LIST))))
+ROOT := $(abspath $(DIR)/..)
+
+include $(ROOT)/versions/platform.env
+
 AWS_REGION         ?= us-east-1
-KUBERNETES_VERSION ?= 1.35
+KUBERNETES_VERSION ?= $(DEFAULT_KUBERNETES_VERSION)
 AMI_VERSION        ?= $(shell date +%Y%m%d-%H%M)
 ARCH               ?= arm64
 BUILD_TYPE         ?= internal
 RELEASE_STAGE      ?= development
-
-DIR  := $(dir $(abspath $(lastword $(MAKEFILE_LIST))))
-ROOT := $(abspath $(DIR)/..)
 
 .PHONY: all ami build stage packer-init ensure-packer clean-sgs sign
 .PHONY: k3s k3s-ami k3s-build k3s-stage k3s-packer-init k3s-sign

@@ -7,12 +7,11 @@ packer {
   }
 }
 
-variable "aws_region"         { type = string }
+variable "aws_region" { type = string }
 variable "kubernetes_version" {
-  type    = string
-  default = "1.35"
+  type = string
 }
-variable "ami_version"        { type = string }
+variable "ami_version" { type = string }
 variable "project_name" {
   type    = string
   default = "express-compute-managed-k8s-infra"
@@ -67,8 +66,8 @@ source "amazon-ebs" "x86_64" {
   }
 
   run_tags = {
-    Name     = "express-compute-builder-x86_64"
-    Platform = "express-compute"
+    Name      = "express-compute-builder-x86_64"
+    Platform  = "express-compute"
     ManagedBy = "Packer"
   }
 
@@ -84,7 +83,7 @@ source "amazon-ebs" "x86_64" {
 
 source "amazon-ebs" "arm64" {
   region        = var.aws_region
-  instance_type = "c6g.large"
+  instance_type = "c9g.xlarge"
 
   associate_public_ip_address = true
 
@@ -147,6 +146,11 @@ build {
   }
 
   provisioner "file" {
+    source      = "${path.root}/../versions"
+    destination = "/tmp/versions"
+  }
+
+  provisioner "file" {
     source      = "${path.root}/../node-pools"
     destination = "/tmp/node-pools"
   }
@@ -160,6 +164,7 @@ build {
     inline = [
       "chmod +x /tmp/scripts/*.sh /tmp/scripts/components/*.sh",
       "export KUBERNETES_VERSION=${var.kubernetes_version}",
+      "export VERSION_PINS_DIR=/tmp/versions",
       "export BUILD_TYPE=${var.build_type}",
       "sudo -E bash /tmp/scripts/install.sh"
     ]

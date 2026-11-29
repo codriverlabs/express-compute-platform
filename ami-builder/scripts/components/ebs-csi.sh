@@ -3,10 +3,11 @@ set -e
 source /tmp/ami-build.env
 CHARTS_DIR="/opt/cluster-setup/charts"
 
-echo "  Pulling EBS CSI chart..."
+echo "  Pulling EBS CSI chart (${EBS_CSI_CHART_VERSION})..."
 helm repo add aws-ebs-csi-driver https://kubernetes-sigs.github.io/aws-ebs-csi-driver
 helm repo update aws-ebs-csi-driver
-helm pull aws-ebs-csi-driver/aws-ebs-csi-driver --destination /tmp
+helm pull aws-ebs-csi-driver/aws-ebs-csi-driver \
+  --version "${EBS_CSI_CHART_VERSION}" --destination /tmp
 sudo mv /tmp/aws-ebs-csi-driver-*.tgz "${CHARTS_DIR}/"
 
 echo "  Pulling EBS CSI images (public.ecr.aws via cache)..."

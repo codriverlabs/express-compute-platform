@@ -236,7 +236,7 @@ This approach uses the Express Compute golden AMI as the base and layers your cu
 | Add a static binary | `files/` + Packer provisioner | Custom CLI tools |
 | Add a boot-time K8s step | `cluster-setup/XX-my-step.sh` + register in `setup-eks-d.sh` | Custom operator deployment |
 | Change Kubernetes version | `KUBERNETES_VERSION` env var | Switch from 1.35 to 1.36 |
-| Change add-on versions | `scripts/component-versions.env` | Bump cert-manager, Karpenter |
+| Change add-on versions | `versions/addons.env` | Bump cert-manager, Karpenter, CSI, or VPC CNI |
 | Change instance type for build | `ecp-golden-ami.pkr.hcl` source blocks | Use bigger instance for faster builds |
 | Change base OS | `source_ami_filter` in HCL | Different AL2023 variant |
 
@@ -306,7 +306,7 @@ ls /opt/cluster-setup/charts/my-tool-*
 
 1. **Keep component scripts idempotent** — they should succeed even if run twice.
 
-2. **Pin versions explicitly** — never use `latest` tags. Add version pins to `component-versions.env`.
+2. **Pin versions explicitly** — do not use mutable tags. Add version pins to `versions/addons.env`, `versions/eks-d.env`, or `versions/k3s.env` as appropriate.
 
 3. **Use the ECR pull-through cache** — for internal builds, images are cached in your account's ECR, making subsequent builds faster and avoiding rate limits.
 

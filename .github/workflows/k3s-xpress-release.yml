@@ -9,7 +9,7 @@ on:
       k8s_versions:
         description: 'Kubernetes versions to build (comma-separated)'
         required: true
-        default: '1.35'
+        default: '1.36'
       build_ami:
         description: 'Build AMIs'
         type: boolean
@@ -24,7 +24,7 @@ jobs:
   build-ecr-credential-provider:
     uses: ./.github/workflows/build-ecr-credential-provider.yml
     with:
-      k8s_versions: ${{ inputs.k8s_versions || '1.35' }}
+      k8s_versions: ${{ inputs.k8s_versions || '1.36' }}
 
   # ── Step 2: Build k3s AMIs (Packer) ─────────────────────────────────────
   build-k3s-ami:
@@ -35,7 +35,7 @@ jobs:
       contents: read
     strategy:
       matrix:
-        k8s_version: ['1.35']
+        k8s_version: ['1.36']
         arch: ['arm64', 'x86_64']
     runs-on: ubuntu-latest
     steps:

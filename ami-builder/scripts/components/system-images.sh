@@ -12,8 +12,6 @@ echo "  Pulling aws-iam-authenticator image..."
   sudo ctr -n k8s.io images pull "$AWS_IAM_AUTHENTICATOR_IMAGE" || true
 
 echo "  Pulling kubectl image (for kubelet-csr-approver)..."
-sudo ctr -n k8s.io images pull \
-  --user "${ECR_CTR_USER}" \
-  "${K8S_REGISTRY_CACHE}/kubectl:v1.32.0" || true
+sudo ctr -n k8s.io images pull "${KUBECTL_IMAGE}" || true
 
 echo "✓ system-images ready"

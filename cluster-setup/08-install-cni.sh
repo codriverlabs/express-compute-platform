@@ -1,6 +1,9 @@
 #!/bin/bash
 set -e
 
+source /opt/eks-d/version.env
+: "${VPC_CNI_VERSION:?VPC_CNI_VERSION missing from /opt/eks-d/version.env}"
+
 # Disable amazon-ec2-net-utils policy-routes before CNI install.
 #
 # On AL2023, policy-routes@.service creates "from <ip> lookup <table>" ip rules
@@ -36,7 +39,7 @@ else
   echo "Note: EC2 API not immediately reachable — IPAMD will retry internally"
 fi
 
-echo "Installing AWS VPC CNI v1.20.4..."
+echo "Installing AWS VPC CNI ${VPC_CNI_VERSION}..."
 
 # If CNI binaries aren't pre-baked in the AMI, extract them from the init container
 # image now so the daemonset init container finds them and skips extraction.
@@ -75,7 +78,7 @@ fi
 if [ -f /opt/eks-d/manifests/aws-vpc-cni.yaml ]; then
   kubectl apply -f /opt/eks-d/manifests/aws-vpc-cni.yaml
 else
-  kubectl apply -f https://raw.githubusercontent.com/aws/amazon-vpc-cni-k8s/v1.20.4/config/master/aws-k8s-cni.yaml
+  kubectl apply -f "https://raw.githubusercontent.com/aws/amazon-vpc-cni-k8s/${VPC_CNI_VERSION}/config/master/aws-k8s-cni.yaml"
 fi
 
 # Patch aws-node to use the API server's direct IP instead of ClusterIP.

@@ -3,14 +3,14 @@ set -e
 
 echo "Installing Metrics Server..."
 
-# Load EKS-D version information
-if [ -f "/opt/eks-d/manifests/eks-d-versions.env" ]; then
-  source /opt/eks-d/manifests/eks-d-versions.env
-  METRICS_IMAGE="${METRICS_SERVER_IMAGE:-public.ecr.aws/eks-distro/kubernetes-sigs/metrics-server:v0.7.2-eks-1-32-8}"
-else
-  echo "Warning: Using fallback metrics-server image"
-  METRICS_IMAGE="public.ecr.aws/eks-distro/kubernetes-sigs/metrics-server:v0.7.2-eks-1-32-8"
+# The pinned EKS-D release manifest provides the image for this Kubernetes track.
+if [ ! -f "/opt/eks-d/manifests/eks-d-versions.env" ]; then
+  echo "ERROR: /opt/eks-d/manifests/eks-d-versions.env is required" >&2
+  exit 1
 fi
+source /opt/eks-d/manifests/eks-d-versions.env
+: "${METRICS_SERVER_IMAGE:?METRICS_SERVER_IMAGE missing from EKS-D release manifest}"
+METRICS_IMAGE="${METRICS_SERVER_IMAGE}"
 
 echo "Using metrics-server image: $METRICS_IMAGE"
 

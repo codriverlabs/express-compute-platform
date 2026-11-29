@@ -3,11 +3,12 @@ set -e
 source /tmp/ami-build.env
 CHARTS_DIR="/opt/cluster-setup/charts"
 
-echo "  Pulling CloudWatch Observability chart..."
+echo "  Pulling CloudWatch Observability chart (${CLOUDWATCH_OBSERVABILITY_CHART_VERSION})..."
 helm repo add aws-observability \
   https://aws-observability.github.io/helm-charts 2>/dev/null || true
 helm repo update aws-observability
-helm pull aws-observability/amazon-cloudwatch-observability --destination /tmp
+helm pull aws-observability/amazon-cloudwatch-observability \
+  --version "${CLOUDWATCH_OBSERVABILITY_CHART_VERSION}" --destination /tmp
 sudo mv /tmp/amazon-cloudwatch-observability-*.tgz "${CHARTS_DIR}/"
 
 echo "  Pulling CloudWatch images (public.ecr.aws via cache)..."
