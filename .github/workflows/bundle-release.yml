@@ -96,6 +96,7 @@ jobs:
           cp ami-builder/scripts/verify-ami.sh build/verify-ami.sh
           cp ami-builder/scripts/import-ami.sh build/import-ami.sh
           cp bundle/deploy.sh build/deploy.sh
+          cp versions/platform.env build/platform.env
 
       - name: Log in to GHCR
         uses: docker/login-action@v4

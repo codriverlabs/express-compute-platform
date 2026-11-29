@@ -68,6 +68,7 @@ cp "${ROOT}/ami-builder/express-compute-ami-signing.pub.pem" "${BUILD_DIR}/expre
 cp "${ROOT}/ami-builder/scripts/verify-ami.sh" "${BUILD_DIR}/verify-ami.sh"
 cp "${ROOT}/ami-builder/scripts/import-ami.sh" "${BUILD_DIR}/import-ami.sh"
 
+cp "${ROOT}/versions/platform.env" "${BUILD_DIR}/platform.env"
 cp "${SCRIPT_DIR}/Dockerfile" "${BUILD_DIR}/Dockerfile"
 cp "${SCRIPT_DIR}/deploy.sh"  "${BUILD_DIR}/deploy.sh"
 

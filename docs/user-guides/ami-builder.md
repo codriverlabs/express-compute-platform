@@ -82,7 +82,7 @@ cd ami-builder
 
 This prompts for:
 - AWS region (default: `us-east-1`)
-- Kubernetes version (default: `1.35`)
+- Kubernetes version (default: `1.36`)
 - Architecture (default: `arm64`)
 - Build type: `internal` (uses ECR pull-through cache) or `release` (direct upstream registries)
 
@@ -92,7 +92,7 @@ This prompts for:
 # Full build: stage binaries → packer build → clean security groups → sign AMI
 make -C ami-builder ami \
   AWS_REGION=us-east-1 \
-  KUBERNETES_VERSION=1.35 \
+  KUBERNETES_VERSION=1.36 \
   ARCH=arm64 \
   BUILD_TYPE=internal
 
