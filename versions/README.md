@@ -19,9 +19,12 @@ entries in these files and opens reviewable PRs. Its configuration constrains
 EKS-D and k3s updates to their current Kubernetes minor tracks, and blocks
 major production-component upgrades automatically.
 
-Install the Renovate GitHub App, or run Renovate in a scheduled workflow, to
-enable those PRs. Dependabot and Renovate should both retain the
-`dependencies` label.
+The scheduled `.github/workflows/renovate.yml` workflow runs Renovate every
+Monday at 03:17 UTC and can also be run manually. It uses `GITHUB_TOKEN` as a
+fallback to create dependency PRs. Configure a fine-grained `RENOVATE_TOKEN`
+repository secret for Renovate PRs that must trigger normal pull-request
+workflows; grant it repository Contents, Pull requests, Issues, and Workflows
+read/write access. Dependabot and Renovate retain the `dependencies` label.
 
 ## Update procedure
 
