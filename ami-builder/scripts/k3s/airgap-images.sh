@@ -8,7 +8,17 @@ set -e
 # saves them as a tarball that k3s loads at startup.
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-source "${SCRIPT_DIR}/component-versions.env"
+VERSION_PINS_DIR="${VERSION_PINS_DIR:-${SCRIPT_DIR}/../../../versions}"
+# shellcheck source=/dev/null
+source "${VERSION_PINS_DIR}/addons.env"
+# shellcheck source=/dev/null
+source "${VERSION_PINS_DIR}/k3s.env"
+
+K3S_TRACK="${K3S_KUBERNETES_VERSION:-1.35}"
+K3S_TRACK="${K3S_TRACK#1.}"
+AUTH_IMAGE_VARIABLE="AWS_IAM_AUTHENTICATOR_IMAGE_1${K3S_TRACK}"
+AWS_IAM_AUTHENTICATOR_IMAGE="${!AUTH_IMAGE_VARIABLE:-}"
+: "${AWS_IAM_AUTHENTICATOR_IMAGE:?missing IAM authenticator image for k3s track}"
 
 CHARTS_DIR="/opt/k3s-xpress/charts"
 AIRGAP_DIR="/var/lib/rancher/k3s/agent/images"
@@ -50,10 +60,10 @@ if [ -f "$VPC_CNI_MANIFEST" ]; then
 fi
 
 # aws-iam-authenticator image (auto-deployed by k3s from /var/lib/rancher/k3s/server/manifests/)
-echo "${AWS_IAM_AUTHENTICATOR_IMAGE:-public.ecr.aws/eks-distro/kubernetes-sigs/aws-iam-authenticator:v0.7.13-eks-1-35-9}" >> "${IMAGE_LIST}"
+echo "${AWS_IAM_AUTHENTICATOR_IMAGE}" >> "${IMAGE_LIST}"
 
 # kubelet-csr-approver image
-echo "public.ecr.aws/chainguard/kubectl:latest" >> "${IMAGE_LIST}"
+echo "${KUBECTL_IMAGE}" >> "${IMAGE_LIST}"
 
 # AWS Cloud Controller Manager images
 CCM_CHART=$(ls "${CHARTS_DIR}"/aws-cloud-controller-manager-*.tgz 2>/dev/null | head -1)

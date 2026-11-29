@@ -1,7 +1,11 @@
 #!/bin/bash
 set -e
 
-HELM_VERSION="v3.17.3"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+VERSION_PINS_DIR="${VERSION_PINS_DIR:-${SCRIPT_DIR}/../../versions}"
+# shellcheck source=/dev/null
+source "${VERSION_PINS_DIR}/addons.env"
+
 ARCH=$(uname -m)
 case $ARCH in
   x86_64)  ARCH="amd64" ;;

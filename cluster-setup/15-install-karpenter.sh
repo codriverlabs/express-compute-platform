@@ -27,9 +27,9 @@ CLUSTER_ENDPOINT="https://${NODE_IP}:6443"
 # On EKS-D, there is no EKS managed control plane — Karpenter cannot use DescribeCluster.
 # clusterEndpoint must be set explicitly to the API server address.
 
-# Source versions from central config
-[ -f /opt/eks-d/manifests/eks-d-versions.env ] && source /opt/eks-d/manifests/eks-d-versions.env
-KARPENTER_VERSION="${KARPENTER_VERSION:-1.13.0}"
+# Load the central pin persisted during AMI creation.
+source /opt/eks-d/version.env
+: "${KARPENTER_VERSION:?KARPENTER_VERSION missing from /opt/eks-d/version.env}"
 
 echo "Installing Karpenter ${KARPENTER_VERSION}..."
 echo "Cluster: ${CLUSTER_NAME}"

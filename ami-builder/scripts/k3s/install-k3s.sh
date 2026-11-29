@@ -13,13 +13,22 @@ BUILD_TYPE="${BUILD_TYPE:-internal}"
 
 # ── 1. Source version pins ────────────────────────────────────────────────────
 echo "==> Loading k3s component versions for Kubernetes ${K3S_KUBERNETES_VERSION}..."
-source "${SCRIPT_DIR}/component-versions.env"
+VERSION_PINS_DIR="${VERSION_PINS_DIR:-${SCRIPT_DIR}/../../../versions}"
+# shellcheck source=/dev/null
+source "${VERSION_PINS_DIR}/addons.env"
+# shellcheck source=/dev/null
+source "${VERSION_PINS_DIR}/k3s.env"
 
-# Resolve k3s version based on Kubernetes track
-if [[ "${K3S_KUBERNETES_VERSION}" == "1.36" ]]; then
-  K3S_VERSION="${K3S_VERSION_136}"
-else
-  K3S_VERSION="${K3S_VERSION_135}"
+# Resolve k3s and aws-iam-authenticator images by Kubernetes track.
+K3S_TRACK="${K3S_KUBERNETES_VERSION#1.}"
+K3S_VERSION_VARIABLE="K3S_VERSION_1${K3S_TRACK}"
+AUTH_IMAGE_VARIABLE="AWS_IAM_AUTHENTICATOR_IMAGE_1${K3S_TRACK}"
+K3S_VERSION="${!K3S_VERSION_VARIABLE:-}"
+AWS_IAM_AUTHENTICATOR_IMAGE="${!AUTH_IMAGE_VARIABLE:-}"
+
+if [[ -z "${K3S_VERSION}" || -z "${AWS_IAM_AUTHENTICATOR_IMAGE}" ]]; then
+  echo "ERROR: unsupported k3s Kubernetes track ${K3S_KUBERNETES_VERSION}" >&2
+  exit 1
 fi
 
 echo "    k3s version: ${K3S_VERSION}"
@@ -33,6 +42,12 @@ K3S_KUBERNETES_VERSION=${K3S_KUBERNETES_VERSION}
 K3S_VERSION=${K3S_VERSION}
 CERT_MANAGER_VERSION=${CERT_MANAGER_VERSION}
 CLOUDWATCH_AGENT_VERSION=${CLOUDWATCH_AGENT_VERSION}
+CLOUDWATCH_OBSERVABILITY_CHART_VERSION=${CLOUDWATCH_OBSERVABILITY_CHART_VERSION}
+EBS_CSI_CHART_VERSION=${EBS_CSI_CHART_VERSION}
+AWS_CLOUD_CONTROLLER_MANAGER_CHART_VERSION=${AWS_CLOUD_CONTROLLER_MANAGER_CHART_VERSION}
+VPC_CNI_VERSION=${VPC_CNI_VERSION}
+AWS_IAM_AUTHENTICATOR_IMAGE=${AWS_IAM_AUTHENTICATOR_IMAGE}
+KUBECTL_IMAGE=${KUBECTL_IMAGE}
 ECP_CONTROL_PLANE_VERSION=${ECP_CONTROL_PLANE_VERSION}
 INSTALL_ECP=${INSTALL_ECP}
 K3S_DISABLE=${K3S_DISABLE}
@@ -88,8 +103,12 @@ else
 fi
 
 # ── 7. Install Helm ───────────────────────────────────────────────────────────
-echo "==> Installing Helm..."
-curl -fsSL https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3 | bash
+echo "==> Installing Helm ${HELM_VERSION}..."
+HELM_ARCH="${ARCH}"
+curl -fsSL "https://get.helm.sh/helm-${HELM_VERSION}-linux-${HELM_ARCH}.tar.gz" -o /tmp/helm.tar.gz
+tar -xzf /tmp/helm.tar.gz -C /tmp
+sudo install -o root -g root -m 0755 "/tmp/linux-${HELM_ARCH}/helm" /usr/local/bin/helm
+rm -rf /tmp/helm.tar.gz "/tmp/linux-${HELM_ARCH}"
 
 # ── 8. System configuration ──────────────────────────────────────────────────
 echo "==> Configuring kernel networking settings..."
@@ -185,19 +204,21 @@ helm pull jetstack/cert-manager --version "${CERT_MANAGER_VERSION}" --destinatio
 sudo mv /tmp/cert-manager-*.tgz /opt/k3s-xpress/charts/
 
 # CloudWatch chart
-echo "  Pulling CloudWatch Observability chart..."
+echo "  Pulling CloudWatch Observability chart (${CLOUDWATCH_OBSERVABILITY_CHART_VERSION})..."
 helm repo add aws-observability \
   https://aws-observability.github.io/helm-charts 2>/dev/null || true
 helm repo update aws-observability
-helm pull aws-observability/amazon-cloudwatch-observability --destination /tmp
+helm pull aws-observability/amazon-cloudwatch-observability \
+  --version "${CLOUDWATCH_OBSERVABILITY_CHART_VERSION}" --destination /tmp
 sudo mv /tmp/amazon-cloudwatch-observability-*.tgz /opt/k3s-xpress/charts/
 
 # EBS CSI chart
-echo "  Pulling EBS CSI Driver chart..."
+echo "  Pulling EBS CSI Driver chart (${EBS_CSI_CHART_VERSION})..."
 helm repo add aws-ebs-csi-driver \
   https://kubernetes-sigs.github.io/aws-ebs-csi-driver 2>/dev/null || true
 helm repo update aws-ebs-csi-driver
-helm pull aws-ebs-csi-driver/aws-ebs-csi-driver --destination /tmp
+helm pull aws-ebs-csi-driver/aws-ebs-csi-driver \
+  --version "${EBS_CSI_CHART_VERSION}" --destination /tmp
 sudo mv /tmp/aws-ebs-csi-driver-*.tgz /opt/k3s-xpress/charts/
 
 # ECP Workload Identity charts
@@ -211,9 +232,9 @@ if [[ "${INSTALL_ECP:-false}" == "true" ]]; then
 
   echo "  Pulling eks-pod-identity-agent chart..."
   mkdir -p /tmp/eks-pod-identity-agent
-  curl -sL https://github.com/aws/eks-pod-identity-agent/archive/refs/heads/main.tar.gz | \
-    tar xz --strip-components=3 -C /tmp/eks-pod-identity-agent \
-      eks-pod-identity-agent-main/charts/eks-pod-identity-agent || true
+  curl -fsSL "https://github.com/aws/eks-pod-identity-agent/archive/${EKS_POD_IDENTITY_AGENT_REF}.tar.gz" | \
+    tar xz --wildcards --strip-components=3 -C /tmp/eks-pod-identity-agent \
+      '*/charts/eks-pod-identity-agent' || true
   if [ -f /tmp/eks-pod-identity-agent/Chart.yaml ]; then
     helm package /tmp/eks-pod-identity-agent --destination /tmp || true
     sudo mv /tmp/eks-pod-identity-agent-*.tgz /opt/k3s-xpress/charts/ 2>/dev/null || true
@@ -229,17 +250,17 @@ helm pull "oci://public.ecr.aws/karpenter/karpenter" \
 sudo mv /tmp/karpenter-*.tgz /opt/k3s-xpress/charts/ 2>/dev/null || true
 
 # AWS Cloud Controller Manager chart
-echo "  Pulling AWS Cloud Controller Manager chart..."
+echo "  Pulling AWS Cloud Controller Manager chart (${AWS_CLOUD_CONTROLLER_MANAGER_CHART_VERSION})..."
 helm repo add aws-cloud-controller-manager \
   https://kubernetes.github.io/cloud-provider-aws 2>/dev/null || true
 helm repo update aws-cloud-controller-manager
-helm pull aws-cloud-controller-manager/aws-cloud-controller-manager --destination /tmp
+helm pull aws-cloud-controller-manager/aws-cloud-controller-manager \
+  --version "${AWS_CLOUD_CONTROLLER_MANAGER_CHART_VERSION}" --destination /tmp
 sudo mv /tmp/aws-cloud-controller-manager-*.tgz /opt/k3s-xpress/charts/
 
 # ── 10b. VPC CNI manifest + binaries ──────────────────────────────────────────
-# Same as EKS-D vpc-cni.sh — download manifest, patch for prefix delegation,
-# pull images, and pre-bake CNI binaries from the init container.
-VPC_CNI_VERSION="v1.22.3"
+# Same as EKS-D vpc-cni.sh — download the centrally pinned manifest, patch for
+# prefix delegation, pull images, and pre-bake CNI binaries from the init image.
 MANIFESTS_DIR="/opt/k3s-xpress/manifests"
 echo "==> Downloading VPC CNI manifest (${VPC_CNI_VERSION})..."
 sudo mkdir -p "${MANIFESTS_DIR}"

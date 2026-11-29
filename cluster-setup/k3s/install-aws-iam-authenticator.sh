@@ -35,9 +35,8 @@ if [ -z "${NODE_ROLE_ARN:-}" ]; then
   exit 1
 fi
 
-# The aws-iam-authenticator image — use the same image from EKS-D release
-# manifests or fall back to public ECR
-AWS_IAM_AUTHENTICATOR_IMAGE="${AWS_IAM_AUTHENTICATOR_IMAGE:-public.ecr.aws/eks-distro/kubernetes-sigs/aws-iam-authenticator:v0.7.13-eks-1-35-9}"
+# The AMI builder resolves the image from the selected k3s track and persists it.
+: "${AWS_IAM_AUTHENTICATOR_IMAGE:?AWS_IAM_AUTHENTICATOR_IMAGE missing from /opt/k3s-xpress/version.env}"
 
 echo "Configuring aws-iam-authenticator for k3s..."
 echo "  Cluster:   ${CLUSTER_NAME}"

@@ -53,7 +53,7 @@ fi
 # Auto-approves kubelet serving cert CSRs from worker nodes.
 # Without this, Karpenter-launched workers stay NotReady (no serving cert).
 echo "  [1b] Deploying kubelet-csr-approver..."
-KUBECTL_IMAGE="public.ecr.aws/chainguard/kubectl:latest"
+: "${KUBECTL_IMAGE:?KUBECTL_IMAGE missing from /opt/k3s-xpress/version.env}"
 CSR_MANIFEST="${SCRIPT_DIR}/../manifests/kubelet-csr-approver.yaml"
 if [ -f "$CSR_MANIFEST" ]; then
   sed "s|KUBECTL_IMAGE_PLACEHOLDER|${KUBECTL_IMAGE}|" "$CSR_MANIFEST" | kubectl apply -f -

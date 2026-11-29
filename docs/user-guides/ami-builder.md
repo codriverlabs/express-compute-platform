@@ -15,7 +15,7 @@ ami-builder/
 ├── scripts/
 │   ├── install.sh                # Master provisioning orchestrator
 │   ├── discover-eks-d.sh         # Resolves EKS-D release manifest versions
-│   ├── component-versions.env    # Pinned add-on versions
+│   ├── ../../versions/           # Central version pins shared by both AMI distributions
 │   ├── sign-ami.sh               # KMS-based cryptographic signing
 │   ├── verify-ami.sh             # Offline signature verification
 │   ├── import-ami.sh             # Copy + verify AMI into another account/region
@@ -240,17 +240,15 @@ This removes AMIs tagged with `Platform=express-compute` that are older than the
 
 ## Component Versions
 
-All add-on versions are pinned in `ami-builder/scripts/component-versions.env`:
+All AMI input versions are pinned under [`versions/`](../../versions/):
 
-```bash
-ECP_CONTROL_PLANE_VERSION=1.3.1
-INSTALL_ECP=true
-CERT_MANAGER_VERSION=v1.20.2
-KARPENTER_VERSION=1.13.0
-SYFT_VERSION=1.22.0
-```
+- [`addons.env`](../../versions/addons.env) — shared add-ons and tools, including Karpenter, CSI, VPC CNI, Helm, and Syft
+- [`eks-d.env`](../../versions/eks-d.env) — EKS-D release tracks
+- [`k3s.env`](../../versions/k3s.env) — k3s release tracks and IAM authenticator images
 
-Kubernetes and EKS-D versions are resolved dynamically from the upstream EKS-D release manifest by `discover-eks-d.sh`. See [COMPONENT_VERSIONS.md](../../COMPONENT_VERSIONS.md) for the full matrix.
+Dependabot maintains native package manifests. Renovate maintains the annotated
+component pins; see [`versions/README.md`](../../versions/README.md) for the
+update and validation policy.
 
 ---
 

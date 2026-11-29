@@ -1,12 +1,13 @@
 #!/bin/bash
 set -e
 
-# EKS-D Version Discovery and Manifest Generation
-# This script discovers the latest EKS-D release for a given Kubernetes version
-# and generates component manifests for installation scripts
-
+# EKS-D release manifest resolution. Release tags are centrally pinned to retain
+# reproducible AMI builds; this script never discovers and silently consumes a
+# newer upstream release.
 KUBERNETES_VERSION="${1:-1.35}"
 OUTPUT_DIR="${2:-/opt/eks-d/manifests}"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+VERSION_PINS_DIR="${VERSION_PINS_DIR:-${SCRIPT_DIR}/../../versions}"
 
 if [[ ! "$KUBERNETES_VERSION" =~ ^1\.[0-9]+$ ]]; then
   echo "Usage: $0 <kubernetes-version> [output-dir]"
@@ -14,43 +15,33 @@ if [[ ! "$KUBERNETES_VERSION" =~ ^1\.[0-9]+$ ]]; then
   exit 1
 fi
 
-EKSD_VERSION="1-${KUBERNETES_VERSION#1.}"
-echo "==> Discovering EKS-D components for Kubernetes ${KUBERNETES_VERSION}..."
+# shellcheck source=/dev/null
+source "${VERSION_PINS_DIR}/eks-d.env"
+MINOR="${KUBERNETES_VERSION#1.}"
+RELEASE_VARIABLE="EKSD_RELEASE_1${MINOR}"
+RELEASE_TAG="${!RELEASE_VARIABLE:-}"
+EXPECTED_PREFIX="v1-${MINOR}-eks-"
 
-# Discover latest release for this version
-echo "==> Finding latest release for ${EKSD_VERSION}..."
-GITHUB_RELEASES_URL="https://api.github.com/repos/aws/eks-distro/releases"
-LATEST_RELEASE=$(curl -s "$GITHUB_RELEASES_URL" | grep -oP "\"tag_name\":\s*\"v${EKSD_VERSION}-eks-\K[0-9]+" | sort -n | tail -1)
-
-if [ -z "$LATEST_RELEASE" ]; then
-  echo "ERROR: No releases found for EKS-D ${EKSD_VERSION}"
-  echo "Trying fallback method..."
-  # Fallback: try common release numbers
-  for rel in 8 7 6 5 4 3 2 1; do
-    TEST_URL="https://distro.eks.amazonaws.com/kubernetes-${EKSD_VERSION}/kubernetes-${EKSD_VERSION}-eks-${rel}.yaml"
-    if curl -s --head "$TEST_URL" | grep -q "200 OK"; then
-      LATEST_RELEASE="$rel"
-      break
-    fi
-  done
-  
-  if [ -z "$LATEST_RELEASE" ]; then
-    echo "ERROR: Could not find any valid release for ${EKSD_VERSION}"
-    exit 1
-  fi
+if [[ -z "$RELEASE_TAG" || "$RELEASE_TAG" != "${EXPECTED_PREFIX}"* ]]; then
+  echo "ERROR: ${RELEASE_VARIABLE} must contain an EKS-D tag beginning ${EXPECTED_PREFIX}" >&2
+  exit 1
 fi
 
-EKSD_RELEASE="$LATEST_RELEASE"
+EKSD_VERSION="1-${MINOR}"
+EKSD_RELEASE="${RELEASE_TAG#"${EXPECTED_PREFIX}"}"
 MANIFEST_URL="https://distro.eks.amazonaws.com/kubernetes-${EKSD_VERSION}/kubernetes-${EKSD_VERSION}-eks-${EKSD_RELEASE}.yaml"
 
-echo "==> Found EKS-D ${EKSD_VERSION}-eks-${EKSD_RELEASE}"
+echo "==> Using pinned EKS-D ${RELEASE_TAG}"
 echo "==> Downloading manifest from: ${MANIFEST_URL}"
 
 # Create output directory
 sudo mkdir -p "$OUTPUT_DIR"
 
-# Download full manifest
-curl -s "$MANIFEST_URL" | sudo tee "$OUTPUT_DIR/eks-d-release.yaml" > /dev/null
+# Download the pinned manifest once and fail closed on an unavailable release.
+LOCAL_MANIFEST="$(mktemp)"
+trap 'rm -f "${LOCAL_MANIFEST}" /tmp/eks-d-versions.env' EXIT
+curl -fsSL "${MANIFEST_URL}" -o "${LOCAL_MANIFEST}"
+sudo install -m 0644 "${LOCAL_MANIFEST}" "$OUTPUT_DIR/eks-d-release.yaml"
 
 # Extract component versions and images
 echo "==> Extracting component information..."
@@ -66,7 +57,7 @@ MANIFEST_URL="${MANIFEST_URL}"
 EOF
 
 # Extract component versions
-curl -s "$MANIFEST_URL" | grep -E "^    name:|^    gitTag:" | paste - - | \
+grep -E "^    name:|^    gitTag:" "${LOCAL_MANIFEST}" | paste - - | \
   sed 's/    gitTag: //' | sed 's/    name: //' | \
   awk '{
     name = toupper($2)
@@ -77,7 +68,7 @@ curl -s "$MANIFEST_URL" | grep -E "^    name:|^    gitTag:" | paste - - | \
 # Extract container images
 echo "" >> /tmp/eks-d-versions.env
 echo "# Container Images" >> /tmp/eks-d-versions.env
-curl -s "$MANIFEST_URL" | grep -oP 'uri: public\.ecr\.aws/[^"]+' | \
+grep -oP 'uri: public\.ecr\.aws/[^"]+' "${LOCAL_MANIFEST}" | \
   sed 's/uri: //' | sort -u | \
   awk -F'/' '{
     component = $NF

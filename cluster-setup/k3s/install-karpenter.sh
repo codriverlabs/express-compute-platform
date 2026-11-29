@@ -48,7 +48,7 @@ KARPENTER_CHART=$(ls "${CHARTS_DIR}"/karpenter-*.tgz 2>/dev/null | head -1)
 if [ -z "$KARPENTER_CHART" ]; then
   helm registry logout public.ecr.aws 2>/dev/null || true
   KARPENTER_CHART="oci://public.ecr.aws/karpenter/karpenter"
-  KARPENTER_VERSION_FLAG="--version ${KARPENTER_VERSION:-1.13.0}"
+  KARPENTER_VERSION_FLAG="--version ${KARPENTER_VERSION:?KARPENTER_VERSION missing from /opt/k3s-xpress/version.env}"
 else
   KARPENTER_VERSION_FLAG=""
 fi

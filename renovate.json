@@ -1,0 +1,60 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended"],
+  "labels": ["dependencies"],
+  "dependencyDashboard": true,
+  "prConcurrentLimit": 3,
+  "customManagers": [
+    {
+      "customType": "regex",
+      "managerFilePatterns": ["/^versions\\/(addons|eks-d|k3s)\\.env$/"],
+      "matchStrings": [
+        "# renovate: datasource=(?<datasource>[^\\s]+) depName=(?<depName>[^\\s]+)(?: versioning=(?<versioning>[^\\s]+))?(?: registryUrl=(?<registryUrl>[^\\s]+))?\\s+[^\\n]*\\n[A-Z0-9_]+=[\\\"](?<currentValue>[^\\\"\\n]+)[\\\"]"
+      ]
+    },
+    {
+      "customType": "regex",
+      "managerFilePatterns": ["/^versions\\/addons\\.env$/"],
+      "matchStrings": [
+        "# renovate-digest: datasource=docker depName=(?<depName>[^\\s]+)\\s+KUBECTL_IMAGE_REFERENCE=[\\\"](?<currentValue>[^\\\"\\n]+)[\\\"]\\s+KUBECTL_IMAGE_DIGEST=[\\\"](?<currentDigest>sha256:[^\\\"\\n]+)[\\\"]"
+      ]
+    }
+  ],
+  "packageRules": [
+    {
+      "description": "Do not auto-open major-version upgrades for production AMI components.",
+      "matchFileNames": ["versions/*.env"],
+      "matchUpdateTypes": ["major"],
+      "enabled": false
+    },
+    {
+      "description": "Keep EKS-D 1.35 updates within the supported Kubernetes track.",
+      "matchDepNames": ["aws/eks-distro"],
+      "matchCurrentVersion": "/^v1-35-eks-/",
+      "allowedVersions": "/^v1-35-eks-/"
+    },
+    {
+      "description": "Keep EKS-D 1.36 updates within the supported Kubernetes track.",
+      "matchDepNames": ["aws/eks-distro"],
+      "matchCurrentVersion": "/^v1-36-eks-/",
+      "allowedVersions": "/^v1-36-eks-/"
+    },
+    {
+      "description": "Keep k3s 1.35 updates within the supported Kubernetes track.",
+      "matchDepNames": ["k3s-io/k3s"],
+      "matchCurrentVersion": "/^v1\\.35\\./",
+      "allowedVersions": "/^v1\\.35\\./"
+    },
+    {
+      "description": "Keep k3s 1.36 updates within the supported Kubernetes track.",
+      "matchDepNames": ["k3s-io/k3s"],
+      "matchCurrentVersion": "/^v1\\.36\\./",
+      "allowedVersions": "/^v1\\.36\\./"
+    },
+    {
+      "description": "Keep Karpenter provider updates separate for compatibility review.",
+      "matchDepNames": ["aws/karpenter-provider-aws"],
+      "groupName": "Karpenter AWS provider"
+    }
+  ]
+}
