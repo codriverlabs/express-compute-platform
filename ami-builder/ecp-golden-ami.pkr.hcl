@@ -83,7 +83,7 @@ source "amazon-ebs" "x86_64" {
 
 source "amazon-ebs" "arm64" {
   region        = var.aws_region
-  instance_type = "c6g.large"
+  instance_type = "c9g.xlarge"
 
   associate_public_ip_address = true
 
