@@ -1,0 +1,31 @@
+name: Renovate
+
+on:
+  schedule:
+    # Weekly, outside the busiest GitHub Actions windows.
+    - cron: "17 3 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+
+concurrency:
+  group: renovate
+  cancel-in-progress: false
+
+jobs:
+  renovate:
+    name: Update dependencies
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Run Renovate
+        uses: renovatebot/github-action@v48.0.0
+        with:
+          # A fine-grained RENOVATE_TOKEN is recommended so Renovate PRs can
+          # trigger normal pull-request workflows. The built-in token permits
+          # dependency PR creation if that secret has not been configured yet.
+          token: ${{ secrets.RENOVATE_TOKEN || github.token }}
