@@ -19,6 +19,10 @@ jobs:
   renovate:
     name: Update dependencies
     runs-on: ubuntu-latest
+    env:
+      # Explicit targeting avoids self-hosted Renovate's empty autodiscovery
+      # result when it runs with the repository-scoped GitHub token.
+      RENOVATE_REPOSITORIES: ${{ github.repository }}
     steps:
       - uses: actions/checkout@v6
 
