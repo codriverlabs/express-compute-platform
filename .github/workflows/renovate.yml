@@ -27,7 +27,7 @@ jobs:
       - uses: actions/checkout@v6
 
       - name: Run Renovate
-        uses: renovatebot/github-action@v48.0.0
+        uses: renovatebot/github-action@v48.0.1
         with:
           # A fine-grained RENOVATE_TOKEN is recommended so Renovate PRs can
           # trigger normal pull-request workflows. The built-in token permits
